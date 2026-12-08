@@ -16,6 +16,20 @@ LnP's screens  ─────────────────────�
 
 The LnP apps also send screen events ("Service published", "Form submitted") from the browser straight to PostHog.
 
+## What does it show?
+
+| Page | It answers |
+|---|---|
+| **Overview** | Who needs help? How many accounts are live or stuck? |
+| **Accounts** | How far has each account come, where is it stuck, and for how many days? |
+| **Going live** | How long does it take to go live? Which set-up step slows accounts down? |
+| **Use after going live** | Are applications coming in? Are offices working on them? |
+| **Citizen journey** | Where do citizens drop off? Do they download and check their licences? |
+| **Services and templates** | Which templates do accounts pick? What do they change? |
+| **Data health** | Is data arriving, and how fresh is it? |
+
+On every card, "How is this counted?" explains the number in plain words.
+
 ## Where is everything?
 
 | I want | Open |
@@ -110,6 +124,28 @@ Example: **a citizen applies for a licence.**
 4. PostHog stores it. Every 15 minutes it refreshes the stored copies the dashboard reads.
 5. The dashboard sends its queries to PostHog, **PostHog does the counting**, and the dashboard keeps the answers in memory.
 6. The page shows "Applications: 1 more".
+
+## What data leaves LnP through Kafka?
+
+| About | Sent to PostHog |
+|---|---|
+| an account | its code; created, switched on or off, deleted |
+| an application | the account, the service, the status, a scrambled application number, whether an officer or a payment moved it |
+| a certificate | the account, the service, whether the documents are complete, the scrambled application number |
+| a payment | the account, the service, online or offline, the scrambled application number. **No amount.** |
+
+Names, phones, emails, addresses, form answers and documents are never sent. The list `ALLOWED` in `EventMapper.java` enforces this:
+what isn't in it doesn't go out. Screen events are sent by the LnP apps themselves, not by this code.
+
+## Why is it built this way?
+
+| Question | Answer |
+|---|---|
+| Why two services, cleaner and forwarder? | If PostHog is down, only the sending waits. And only the cleaner ever sees LnP's full messages. |
+| Why no database? | PostHog already stores the events and does the counting. |
+| Why stored copies in PostHog? | Reading all raw events for every number is slow and uses up PostHog's reading limit. |
+| Why its own Keycloak realm? | LnP logins belong to one account. This dashboard shows all accounts, so it needs separate logins. |
+| Does it slow LnP down? | It doesn't call LnP's APIs or database. It only reads Kafka, like any other consumer. |
 
 ## The APIs
 
