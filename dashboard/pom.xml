@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+  <modelVersion>4.0.0</modelVersion>
+  <parent>
+    <groupId>org.egov.telemetry</groupId>
+    <artifactId>telemetry-parent</artifactId>
+    <version>1.0.0</version>
+  </parent>
+  <artifactId>digit-telemetry-dashboard</artifactId>
+  <description>Dashboard service: the only reader of PostHog; logs users in through Keycloak and scopes every figure to
+    the instances in the user's login (eGov users see all).</description>
+
+  <dependencies>
+    <dependency>
+      <groupId>org.egov.telemetry</groupId>
+      <artifactId>telemetry-common</artifactId>
+      <version>${project.version}</version>
+    </dependency>
+    <dependency>
+      <groupId>org.springframework.boot</groupId>
+      <artifactId>spring-boot-starter-web</artifactId>
+    </dependency>
+    <dependency>
+      <groupId>org.springframework.boot</groupId>
+      <artifactId>spring-boot-starter-actuator</artifactId>
+    </dependency>
+    <dependency>
+      <groupId>org.springframework.boot</groupId>
+      <artifactId>spring-boot-starter-security-oauth2-client</artifactId>
+    </dependency>
+    <dependency>
+      <groupId>org.springframework.boot</groupId>
+      <artifactId>spring-boot-starter-security-oauth2-resource-server</artifactId>
+    </dependency>
+    <dependency>
+      <groupId>com.fasterxml.jackson.core</groupId>
+      <artifactId>jackson-databind</artifactId>
+    </dependency>
+    <dependency>
+      <groupId>org.springframework.boot</groupId>
+      <artifactId>spring-boot-starter-test</artifactId>
+      <scope>test</scope>
+    </dependency>
+  </dependencies>
+
+  <build>
+    <finalName>dashboard</finalName>
+    <resources>
+      <resource>
+        <directory>src/main/resources</directory>
+      </resource>
+      <!-- The stored copies' queries: live figures also read the events newer than the copy. -->
+      <resource>
+        <directory>../posthog</directory>
+        <includes>
+          <include>*.sql</include>
+        </includes>
+        <targetPath>posthog</targetPath>
+      </resource>
+      <!-- The dashboard pages: build them first in ../dashboard-ui (npm ci, then npm run build); see the README. -->
+      <resource>
+        <directory>../dashboard-ui/dist</directory>
+        <targetPath>static</targetPath>
+      </resource>
+    </resources>
+    <plugins>
+      <plugin>
+        <groupId>org.springframework.boot</groupId>
+        <artifactId>spring-boot-maven-plugin</artifactId>
+      </plugin>
+    </plugins>
+  </build>
+</project>

@@ -1,0 +1,85 @@
+{
+ "eventType": "PAYMENT_CREATE",
+ "eventTime": 1792853946452,
+ "tenantId": "KITTEST02",
+ "userId": "local-test-admin",
+ "traceId": "0c998fa049fa670603c4776232212b94",
+ "data": {
+  "auditDetail": {
+   "createdBy": "local-test-admin",
+   "createdTime": 1792853945687,
+   "modifiedBy": "local-test-admin",
+   "modifiedTime": 1792853945687
+  },
+  "id": "5eee3778-c006-4566-81a4-6f0789d285e0",
+  "instrumentDate": 1792853945646,
+  "instrumentStatus": "APPROVED",
+  "paidBy": "CITIZEN",
+  "payerEmail": "payer@example.org",
+  "payerId": "local-citizen-1",
+  "payerMobileNumber": "+254700000000",
+  "payerName": "Test Payer",
+  "paymentDetails": [
+   {
+    "bill": {
+     "auditDetail": {
+      "createdBy": "local-test-admin",
+      "createdTime": 1792853944538,
+      "modifiedBy": "local-test-admin",
+      "modifiedTime": 1792853944538
+     },
+     "billDetails": [
+      {
+       "amount": 500.0,
+       "amountPaid": 500.0,
+       "billAccountDetails": [
+        {
+         "adjustedAmount": 500.0,
+         "amount": 500.0,
+         "billDetailId": "78863e60-ee1a-481d-974c-3b4da46a13b4",
+         "id": "ee9b8106-33aa-42ba-ab68-1d70e900490d",
+         "lineItemId": "82543ec9-5e88-4503-b62e-c96b10b0acc0",
+         "order": 1,
+         "taxHeadCode": "TRADE_LICENSE_FEE"
+        }
+       ],
+       "billId": "65705c23-2d01-4e78-8649-f25c3a64b897",
+       "demandId": "98c71984-3435-4036-bd6a-715298c2b661",
+       "id": "78863e60-ee1a-481d-974c-3b4da46a13b4",
+       "periodFrom": 1792767544434,
+       "periodTo": 1824303544434
+      }
+     ],
+     "billExpiryAt": 1795445944538,
+     "billIssueAt": 1792853944538,
+     "billNumber": "BILL-20261024-000017",
+     "businessServiceCode": "TRADE_LICENSE",
+     "consumerCode": "APP-CASH-202858",
+     "id": "65705c23-2d01-4e78-8649-f25c3a64b897",
+     "payerEmail": "payer@example.org",
+     "payerId": "local-citizen-1",
+     "payerMobileNumber": "+254700000000",
+     "payerName": "Test Payer",
+     "status": "PAID",
+     "totalAmount": 500.0,
+     "totalCollectedAmount": 500.0
+    },
+    "billId": "65705c23-2d01-4e78-8649-f25c3a64b897",
+    "businessServiceCode": "TRADE_LICENSE",
+    "id": "e0c8897f-4d08-4c0d-815f-d9871a73f3a9",
+    "paymentId": "5eee3778-c006-4566-81a4-6f0789d285e0",
+    "receiptDate": 1792853945687,
+    "receiptNumber": "RCPT-20261024-000009",
+    "receiptType": "BILLBASED",
+    "totalAmountDue": 500.0,
+    "totalAmountPaid": 500.0
+   }
+  ],
+  "paymentMode": "CASH",
+  "paymentStatus": "NEW",
+  "totalAmountDue": 500,
+  "totalAmountPaid": 500.0,
+  "transactionDate": 1792853945646,
+  "transactionNumber": "TXN-20261024-000004"
+ }
+}

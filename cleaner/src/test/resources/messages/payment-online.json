@@ -1,0 +1,86 @@
+{
+ "eventType": "PAYMENT_CREATE",
+ "eventTime": 1792853950052,
+ "tenantId": "KITTEST02",
+ "userId": "local-test-admin",
+ "traceId": "95c7577b55d92b749413012fb1774685",
+ "data": {
+  "auditDetail": {
+   "createdBy": "local-test-admin",
+   "createdTime": 1792853947758,
+   "modifiedBy": "local-test-admin",
+   "modifiedTime": 1792853947758
+  },
+  "id": "c4fd72a0-18eb-4707-97c8-f3f5f6e85685",
+  "instrumentDate": 1792853947733,
+  "instrumentNumber": "GW-1792853947733",
+  "instrumentStatus": "REMITTED",
+  "paidBy": "CITIZEN",
+  "payerEmail": "payer@example.org",
+  "payerId": "local-citizen-1",
+  "payerMobileNumber": "+254700000000",
+  "payerName": "Test Payer",
+  "paymentDetails": [
+   {
+    "bill": {
+     "auditDetail": {
+      "createdBy": "local-test-admin",
+      "createdTime": 1792853947153,
+      "modifiedBy": "local-test-admin",
+      "modifiedTime": 1792853947153
+     },
+     "billDetails": [
+      {
+       "amount": 750.0,
+       "amountPaid": 750.0,
+       "billAccountDetails": [
+        {
+         "adjustedAmount": 750.0,
+         "amount": 750.0,
+         "billDetailId": "427b204d-36f2-48c2-a482-0f63b5fc10c0",
+         "id": "957d0301-cfdf-4190-b8d8-75e6c878e7eb",
+         "lineItemId": "73780c2e-4911-41ab-8bc5-05fda50edb68",
+         "order": 1,
+         "taxHeadCode": "TRADE_LICENSE_FEE"
+        }
+       ],
+       "billId": "fe22d7aa-e64d-421c-bd09-a96d98a0a771",
+       "demandId": "045335d9-30bf-485b-94b2-7262451c7316",
+       "id": "427b204d-36f2-48c2-a482-0f63b5fc10c0",
+       "periodFrom": 1792767547032,
+       "periodTo": 1824303547032
+      }
+     ],
+     "billExpiryAt": 1795445947153,
+     "billIssueAt": 1792853947153,
+     "billNumber": "BILL-20261024-000018",
+     "businessServiceCode": "TRADE_LICENSE",
+     "consumerCode": "APP-ONLINE-202858",
+     "id": "fe22d7aa-e64d-421c-bd09-a96d98a0a771",
+     "payerEmail": "payer@example.org",
+     "payerId": "local-citizen-1",
+     "payerMobileNumber": "+254700000000",
+     "payerName": "Test Payer",
+     "status": "PAID",
+     "totalAmount": 750.0,
+     "totalCollectedAmount": 750.0
+    },
+    "billId": "fe22d7aa-e64d-421c-bd09-a96d98a0a771",
+    "businessServiceCode": "TRADE_LICENSE",
+    "id": "ade07e92-5e85-4993-81ce-49b163cf2dbf",
+    "paymentId": "c4fd72a0-18eb-4707-97c8-f3f5f6e85685",
+    "receiptDate": 1792853947758,
+    "receiptNumber": "RCPT-20261024-000010",
+    "receiptType": "BILLBASED",
+    "totalAmountDue": 750.0,
+    "totalAmountPaid": 750.0
+   }
+  ],
+  "paymentMode": "ONLINE",
+  "paymentStatus": "DEPOSITED",
+  "totalAmountDue": 750,
+  "totalAmountPaid": 750.0,
+  "transactionDate": 1792853947733,
+  "transactionNumber": "PG-1792853947733"
+ }
+}

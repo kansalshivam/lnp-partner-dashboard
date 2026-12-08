@@ -1,0 +1,137 @@
+{
+ "eventType": "PAYMENT_CREATE",
+ "eventTime": 1792853952963,
+ "tenantId": "KITTEST02",
+ "userId": "local-test-admin",
+ "traceId": "9fa775f2abe1df41bdf180420fc683c4",
+ "data": {
+  "auditDetail": {
+   "createdBy": "local-test-admin",
+   "createdTime": 1792853952233,
+   "modifiedBy": "local-test-admin",
+   "modifiedTime": 1792853952233
+  },
+  "id": "3d8b2b1b-039b-48f4-a72a-89e6056ea457",
+  "instrumentDate": 1792853952208,
+  "instrumentStatus": "APPROVED",
+  "paidBy": "CITIZEN",
+  "payerMobileNumber": "+254700000000",
+  "payerName": "Test Payer",
+  "paymentDetails": [
+   {
+    "bill": {
+     "auditDetail": {
+      "createdBy": "local-test-admin",
+      "createdTime": 1792853950807,
+      "modifiedBy": "local-test-admin",
+      "modifiedTime": 1792853950807
+     },
+     "billDetails": [
+      {
+       "amount": 300.0,
+       "amountPaid": 300.0,
+       "billAccountDetails": [
+        {
+         "adjustedAmount": 300.0,
+         "amount": 300.0,
+         "billDetailId": "b6449a9c-6b71-49c0-b8f2-2f5451eeb7ea",
+         "id": "60d3875c-2afb-4286-8f9b-570bd0d22e0e",
+         "lineItemId": "3cd04861-8e74-4f4d-9111-fb0292b4c88f",
+         "order": 1,
+         "taxHeadCode": "TRADE_LICENSE_FEE"
+        }
+       ],
+       "billId": "1a19f42b-5313-4250-9912-3a46fe7f4488",
+       "demandId": "4d9ac57b-1f4c-47fe-9b84-e7120f963ce1",
+       "id": "b6449a9c-6b71-49c0-b8f2-2f5451eeb7ea",
+       "periodFrom": 1792767550667,
+       "periodTo": 1824303550667
+      }
+     ],
+     "billExpiryAt": 1795445950807,
+     "billIssueAt": 1792853950807,
+     "billNumber": "BILL-20261024-000019",
+     "businessServiceCode": "TRADE_LICENSE",
+     "consumerCode": "APP-MULTI-L-202858",
+     "id": "1a19f42b-5313-4250-9912-3a46fe7f4488",
+     "payerEmail": "payer@example.org",
+     "payerId": "local-citizen-1",
+     "payerMobileNumber": "+254700000000",
+     "payerName": "Test Payer",
+     "status": "PAID",
+     "totalAmount": 300.0,
+     "totalCollectedAmount": 300.0
+    },
+    "billId": "1a19f42b-5313-4250-9912-3a46fe7f4488",
+    "businessServiceCode": "TRADE_LICENSE",
+    "id": "c6cbb262-d14f-4a07-861f-ce2bad6a2b03",
+    "paymentId": "3d8b2b1b-039b-48f4-a72a-89e6056ea457",
+    "receiptDate": 1792853952233,
+    "receiptNumber": "RCPT-20261024-000011",
+    "receiptType": "BILLBASED",
+    "totalAmountDue": 300.0,
+    "totalAmountPaid": 300.0
+   },
+   {
+    "bill": {
+     "auditDetail": {
+      "createdBy": "local-test-admin",
+      "createdTime": 1792853951639,
+      "modifiedBy": "local-test-admin",
+      "modifiedTime": 1792853951639
+     },
+     "billDetails": [
+      {
+       "amount": 200.0,
+       "amountPaid": 200.0,
+       "billAccountDetails": [
+        {
+         "adjustedAmount": 200.0,
+         "amount": 200.0,
+         "billDetailId": "9361327b-5c8d-4df6-ae80-198facd37b0e",
+         "id": "17fc9326-be8a-484a-a7c2-32bdd61bd884",
+         "lineItemId": "6efa2f92-f970-49a1-8525-af005a0c5af9",
+         "order": 1,
+         "taxHeadCode": "WATER_CHARGES_FEE"
+        }
+       ],
+       "billId": "81a21520-bc31-4ddd-9923-8a42c26b14b7",
+       "demandId": "e6ad02b3-0015-491a-87c1-e6c00f481790",
+       "id": "9361327b-5c8d-4df6-ae80-198facd37b0e",
+       "periodFrom": 1792767551521,
+       "periodTo": 1824303551521
+      }
+     ],
+     "billExpiryAt": 1795445951639,
+     "billIssueAt": 1792853951639,
+     "billNumber": "BILL-20261024-000020",
+     "businessServiceCode": "WATER_CHARGES",
+     "consumerCode": "APP-MULTI-O-202858",
+     "id": "81a21520-bc31-4ddd-9923-8a42c26b14b7",
+     "payerEmail": "payer@example.org",
+     "payerId": "local-citizen-1",
+     "payerMobileNumber": "+254700000000",
+     "payerName": "Test Payer",
+     "status": "PAID",
+     "totalAmount": 200.0,
+     "totalCollectedAmount": 200.0
+    },
+    "billId": "81a21520-bc31-4ddd-9923-8a42c26b14b7",
+    "businessServiceCode": "WATER_CHARGES",
+    "id": "e5e036ec-18dc-4e48-ad71-e6ebfab019dd",
+    "paymentId": "3d8b2b1b-039b-48f4-a72a-89e6056ea457",
+    "receiptDate": 1792853952233,
+    "receiptNumber": "RCPT-20261024-000012",
+    "receiptType": "BILLBASED",
+    "totalAmountDue": 200.0,
+    "totalAmountPaid": 200.0
+   }
+  ],
+  "paymentMode": "CASH",
+  "paymentStatus": "NEW",
+  "totalAmountDue": 500,
+  "totalAmountPaid": 500.0,
+  "transactionDate": 1792853952208,
+  "transactionNumber": "TXN-20261024-000005"
+ }
+}

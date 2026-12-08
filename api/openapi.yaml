@@ -1,0 +1,148 @@
+openapi: 3.0.3
+info:
+  title: Partner onboarding dashboard API
+  version: 1.0.0
+  description: |
+    The pages call these. Everything is read-only.
+    Sign in through Keycloak in the browser, or send a Keycloak access token of the dashboard's realm.
+    A person with the role `egov-viewer` sees every instance; anyone else only the instances in their login.
+servers:
+  - url: /partner-dashboard
+security:
+  - keycloak: []
+paths:
+  /v1/me:
+    get:
+      summary: Who is signed in, and what they may see
+      responses:
+        "200":
+          description: The signed-in person
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Me" }
+        "401": { $ref: "#/components/responses/NotSignedIn" }
+  /v1/settings:
+    get:
+      summary: The day limits the pages mention ("stuck after 10 days")
+      responses:
+        "200":
+          description: Settings
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Settings" }
+        "401": { $ref: "#/components/responses/NotSignedIn" }
+        "403": { $ref: "#/components/responses/NotAllowed" }
+  /v1/figures:
+    get:
+      summary: The list of figures
+      responses:
+        "200":
+          description: One entry per figure
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: "#/components/schemas/Figure" }
+        "401": { $ref: "#/components/responses/NotSignedIn" }
+        "403": { $ref: "#/components/responses/NotAllowed" }
+  /v1/figures/{id}:
+    get:
+      summary: One figure
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string }, example: A03 }
+        - { name: period, in: query, description: "The last 7, 30 or 90 days, or everything", schema: { type: string, enum: ["7", "30", "90", all], default: "30" } }
+        - { $ref: "#/components/parameters/instances" }
+        - { $ref: "#/components/parameters/environment" }
+      responses:
+        "200":
+          description: The figure as a table
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Table" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/NotSignedIn" }
+        "403": { $ref: "#/components/responses/NotAllowed" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "503": { $ref: "#/components/responses/TryLater" }
+  /v1/details/{id}:
+    get:
+      summary: The accounts, services or set-up steps behind the figures
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string, enum: [accounts, services, service_steps] } }
+        - { name: account, in: query, description: Only this account, schema: { type: string } }
+        - { $ref: "#/components/parameters/instances" }
+        - { $ref: "#/components/parameters/environment" }
+      responses:
+        "200":
+          description: The list as a table
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Table" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/NotSignedIn" }
+        "403": { $ref: "#/components/responses/NotAllowed" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "503": { $ref: "#/components/responses/TryLater" }
+  /v1/status:
+    get:
+      summary: PostHog's read budget and the answers held in memory (eGov only)
+      responses:
+        "200":
+          description: Status
+          content:
+            application/json:
+              schema: { type: object, additionalProperties: true }
+        "401": { $ref: "#/components/responses/NotSignedIn" }
+        "403": { $ref: "#/components/responses/NotAllowed" }
+components:
+  securitySchemes:
+    keycloak: { type: http, scheme: bearer, bearerFormat: JWT }
+  parameters:
+    instances: { name: instances, in: query, description: "Only these instances, separated by commas", schema: { type: string }, example: sandbox }
+    environment: { name: environment, in: query, description: Count use in this environment, schema: { type: string }, example: sandbox }
+  schemas:
+    Me:
+      type: object
+      properties:
+        user: { type: string }
+        view: { type: string, enum: [egov, partner] }
+        instances: { type: array, items: { type: string }, example: [all] }
+        csrf:
+          type: object
+          description: Needed to sign out
+          properties: { header: { type: string }, token: { type: string } }
+    Settings:
+      type: object
+      properties:
+        stallDays: { type: integer, example: 10 }
+        dormantDays: { type: integer, example: 30 }
+        targetBusinessDays: { type: integer, example: 5 }
+        freshnessTargetMinutes: { type: integer, example: 60 }
+        headlineEnvironment: { type: string, example: sandbox }
+        periods: { type: array, items: { type: string } }
+        defaultPeriod: { type: string, example: "30" }
+    Figure:
+      type: object
+      properties:
+        id: { type: string, example: A03 }
+        title: { type: string, example: Total accounts }
+        kind: { type: string, description: "exact or direct = counted from events; partial = some cases can't be seen; entered = uses a setting" }
+    Table:
+      type: object
+      properties:
+        id: { type: string }
+        title: { type: string }
+        instances: { type: array, items: { type: string } }
+        period: { type: string }
+        asOf: { type: string, format: date-time, description: When this was read from PostHog }
+        columns: { type: array, items: { type: string }, example: [environment, accounts] }
+        rows: { type: array, items: { type: array, items: {} }, example: [[sandbox, 21]] }
+    Error:
+      type: object
+      properties: { error: { type: string } }
+  responses:
+    BadRequest: { description: "A wrong period, account or environment", content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } } }
+    NotSignedIn: { description: Not signed in }
+    NotAllowed: { description: Not in this person's login, content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } } }
+    NotFound: { description: No such figure or list, content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } } }
+    TryLater: { description: PostHog is limiting queries; see Retry-After, content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } } }

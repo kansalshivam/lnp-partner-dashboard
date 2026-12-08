@@ -1,0 +1,71 @@
+/* DIGIT design system colours (light theme; DIGIT defines no dark theme):
+   https://docs.digit.org/digit-ui/design/design-system/foundation/colour-palette (read 30 Oct 2026).
+   Every text/background pair below checked for contrast:
+     #363636 on #FFFFFF 12.1:1 · on #EEEEEE 10.4:1         #505A5F on #FFFFFF 7.1:1 · on #EEEEEE 6.1:1
+     #0B4B66 on #FFFFFF 9.5:1 · on #FBEEE8 8.4:1 · on #EEEEEE 8.2:1
+     #FFFFFF on #C84C0E 4.7:1 (buttons)                    #C84C0E as UI on #FFFFFF 4.7:1 (focus, marks)
+     success #00703C/#F1FFF8 6.0:1 · error #B91900/#FFF5F4 6.1:1 · info #0057BD/#DEEFFF 5.8:1
+     warning text #9E5F00/#FFF9F0 4.9:1
+   Two DIGIT values fail as body text and are used only where they pass:
+     textSecondary #787878 (4.4:1 on white): secondary text uses DIGIT's #505A5F instead.
+     alertWarning #EA8D00 (2.4:1 on its bg): warning text uses #9E5F00 (DIGIT's --digitv2-lightTheme-alert-warning); #EA8D00 stays for warning bars.
+   Orange (Primary 1) text is never put on a tinted background (4.1–4.5:1); links use Primary 2. */
+:root {
+  color-scheme: light;
+
+  --bg: #eeeeee; /* genericBackground */
+  --surface: #ffffff; /* paperPrimary */
+  --surface-raised: #ffffff;
+  --surface-hover: #fafafa; /* paperSecondary */
+  --surface-active: #eeeeee;
+  --border-subtle: #d6d5d4; /* genericDivider */
+  --border: #d6d5d4;
+  --border-strong: #c5c5c5; /* textDisabled, as a line */
+  --border-control: #505a5f; /* genericInputBorder */
+
+  --text: #363636; /* textPrimary */
+  --text-muted: #505a5f;
+
+  /* Primary 2: structure, data and links. Primary 1: brand, selection and focus. */
+  --primary: #0b4b66; /* Primary2 */
+  --primary-hover: #083a4f;
+  --on-primary: #ffffff;
+  --primary-subtle: #fbeee8; /* PrimaryBG */
+  --primary-text: #0b4b66;
+  --brand: #c84c0e; /* Primary1 */
+  --brand-subtle: #fbeee8;
+  --brand-text: #0b4b66;
+  --mark: #c84c0e;
+  --focus-ring: #c84c0e;
+  --selection: #fbeee8;
+
+  --success: #00703c;
+  --success-subtle: #f1fff8;
+  --success-text: #00703c;
+  --warning: #ea8d00;
+  --warning-subtle: #fff9f0;
+  --warning-text: #9e5f00;
+  --danger: #b91900;
+  --danger-subtle: #fff5f4;
+  --danger-text: #b91900;
+  --info: #0057bd;
+  --info-subtle: #deefff;
+  --info-text: #0057bd;
+
+  /* Elevation, declared once: one light source from above; each level is a
+     hairline ring for the edge plus a tight contact shadow and a soft ambient one, low alpha, tinted toward DIGIT's
+     Primary 2 hue rather than grey. Cards and tiles sit at 1; a hovered link card at 2; menus and popovers at 3.
+     Surfaces inside a card (account blocks, step panels) use a hairline only: no nested shadows. */
+  --elev-1: 0 0 0 1px oklch(0.3 0.04 230 / 0.08), 0 1px 3px oklch(0.3 0.04 230 / 0.12), 0 6px 16px -4px oklch(0.3 0.04 230 / 0.12);
+  --elev-2: 0 0 0 1px oklch(0.3 0.04 230 / 0.10), 0 2px 6px oklch(0.3 0.04 230 / 0.12), 0 12px 28px -6px oklch(0.3 0.04 230 / 0.16);
+  /* Motion: product UI in 120–250 ms, a strong ease-out so things arrive quickly and settle;
+     only opacity and transform move (cheap on old phones); nothing moves for people who ask for reduced motion. */
+  --dur-press: 120ms;
+  --dur-fast: 150ms;
+  --dur-base: 200ms;
+  --dur-moderate: 250ms;
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --press-scale: 0.97;
+
+  --elev-3:0 0 0 1px oklch(0.3 0.04 230 / 0.12), 0 4px 8px oklch(0.3 0.04 230 / 0.08), 0 16px 40px oklch(0.3 0.04 230 / 0.14);
+}

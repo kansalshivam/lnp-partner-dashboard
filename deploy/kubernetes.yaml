@@ -1,0 +1,145 @@
+# 1. Create the Kafka topics (create-topics.sh), the Keycloak realm (keycloak-realm.json) and the PostHog copies (../posthog).
+# 2. Replace every CHANGE_ME.
+# 3. kubectl apply -f deploy/kubernetes.yaml
+apiVersion: v1
+kind: Secret
+metadata:
+  name: telemetry-data-path
+stringData:
+  TELEMETRY_INSTANCE_SECRET: CHANGE_ME # any long random text; never change it later
+  TELEMETRY_PROJECT_KEY: CHANGE_ME # PostHog project key (phc_...)
+---
+apiVersion: v1
+kind: Secret
+metadata:
+  name: telemetry-dashboard
+stringData:
+  POSTHOG_PERSONAL_API_KEY: CHANGE_ME # PostHog personal key (phx_...), scope "Query: Read"
+  KEYCLOAK_CLIENT_SECRET: CHANGE_ME
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: telemetry-data-path
+data:
+  KAFKA_BOOTSTRAP_SERVERS: "CHANGE_ME:9092"
+  TELEMETRY_TOPIC_ACCOUNT: account-create-tenant,account-update-tenant,account-delete-tenant
+  TELEMETRY_PARTNER_ID: egov
+  TELEMETRY_INSTANCE_ID: sandbox
+  TELEMETRY_ENVIRONMENT: sandbox
+  TELEMETRY_DESTINATION_URL: https://us.i.posthog.com
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: telemetry-cleaner
+spec:
+  replicas: 1
+  strategy: { type: Recreate } # an old and a new cleaner that read different topics can't run side by side
+  selector:
+    matchLabels: { app: telemetry-cleaner }
+  template:
+    metadata:
+      labels: { app: telemetry-cleaner }
+    spec:
+      containers:
+        - name: telemetry-cleaner
+          image: CHANGE_ME/telemetry-cleaner:1.0.0
+          ports: [{ containerPort: 8081 }]
+          envFrom: [{ configMapRef: { name: telemetry-data-path } }, { secretRef: { name: telemetry-data-path } }]
+          startupProbe: { httpGet: { path: /actuator/health/liveness, port: 8081 }, periodSeconds: 5, failureThreshold: 36 }
+          readinessProbe: { httpGet: { path: /actuator/health/readiness, port: 8081 } }
+          livenessProbe: { httpGet: { path: /actuator/health/liveness, port: 8081 } }
+          resources:
+            requests: { cpu: 100m, memory: 384Mi }
+            limits: { memory: 768Mi }
+          securityContext: { runAsNonRoot: true, runAsUser: 10001, allowPrivilegeEscalation: false }
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: telemetry-forwarder
+spec:
+  replicas: 1
+  selector:
+    matchLabels: { app: telemetry-forwarder }
+  template:
+    metadata:
+      labels: { app: telemetry-forwarder }
+    spec:
+      containers:
+        - name: telemetry-forwarder
+          image: CHANGE_ME/telemetry-forwarder:1.0.0
+          ports: [{ containerPort: 8082 }]
+          envFrom: [{ configMapRef: { name: telemetry-data-path } }, { secretRef: { name: telemetry-data-path } }]
+          startupProbe: { httpGet: { path: /actuator/health/liveness, port: 8082 }, periodSeconds: 5, failureThreshold: 36 }
+          readinessProbe: { httpGet: { path: /actuator/health/readiness, port: 8082 } }
+          livenessProbe: { httpGet: { path: /actuator/health/liveness, port: 8082 } }
+          resources:
+            requests: { cpu: 100m, memory: 384Mi }
+            limits: { memory: 768Mi }
+          securityContext: { runAsNonRoot: true, runAsUser: 10001, allowPrivilegeEscalation: false }
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: telemetry-dashboard
+spec:
+  replicas: 1 # sign-in sessions and answers are kept in memory, so one pod
+  selector:
+    matchLabels: { app: telemetry-dashboard }
+  template:
+    metadata:
+      labels: { app: telemetry-dashboard }
+    spec:
+      containers:
+        - name: telemetry-dashboard
+          image: CHANGE_ME/telemetry-dashboard:1.0.0
+          ports: [{ containerPort: 8099 }]
+          envFrom: [{ secretRef: { name: telemetry-dashboard } }]
+          env:
+            - { name: DASHBOARD_CONTEXT_PATH, value: /partner-dashboard }
+            - { name: DASHBOARD_FORWARD_HEADERS, value: framework }
+            - { name: POSTHOG_HOST, value: "https://us.posthog.com" }
+            - { name: POSTHOG_PROJECT_ID, value: "CHANGE_ME" }
+            - { name: KEYCLOAK_ISSUER_URI, value: "https://CHANGE_ME/keycloak/realms/partner-dashboard" }
+            - { name: KEYCLOAK_CLIENT_ID, value: partner-dashboard }
+            # instance|partner|environment|website of the LnP apps (no https://)
+            - { name: DASHBOARD_INSTANCES, value: "sandbox|egov|sandbox|CHANGE_ME" }
+            - { name: DASHBOARD_HEADLINE_ENVIRONMENT, value: sandbox }
+            - { name: DASHBOARD_EXCLUDED_ACCOUNTS, value: "BASETENANT" }
+            - { name: DASHBOARD_STALL_DAYS, value: "10" }
+            - { name: DASHBOARD_DORMANT_DAYS, value: "30" }
+            - { name: DASHBOARD_TARGET_BUSINESS_DAYS, value: "5" }
+            - { name: DASHBOARD_FRESHNESS_WINDOW_MINUTES, value: "15" }
+            - { name: DASHBOARD_FRESHNESS_TARGET_MINUTES, value: "60" }
+          startupProbe: { httpGet: { path: /partner-dashboard/actuator/health/liveness, port: 8099 }, periodSeconds: 5, failureThreshold: 36 }
+          readinessProbe: { httpGet: { path: /partner-dashboard/actuator/health/readiness, port: 8099 } }
+          livenessProbe: { httpGet: { path: /partner-dashboard/actuator/health/liveness, port: 8099 } }
+          resources:
+            requests: { cpu: 100m, memory: 384Mi }
+            limits: { memory: 768Mi }
+          securityContext: { runAsNonRoot: true, runAsUser: 10001, allowPrivilegeEscalation: false }
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: telemetry-dashboard
+spec:
+  selector: { app: telemetry-dashboard }
+  ports: [{ port: 8099 }]
+---
+# Straight to the dashboard, not through the API gateway: it has its own sign-in. Needs https: add your cluster's tls settings.
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: telemetry-dashboard
+spec:
+  ingressClassName: nginx
+  rules:
+    - host: CHANGE_ME
+      http:
+        paths:
+          - path: /partner-dashboard
+            pathType: Prefix
+            backend: { service: { name: telemetry-dashboard, port: { number: 8099 } } }
