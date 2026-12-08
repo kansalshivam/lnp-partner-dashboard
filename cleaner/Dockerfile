@@ -1,5 +1,5 @@
 # Build from the repository's main folder: docker build -f cleaner/Dockerfile -t telemetry-cleaner .
-FROM maven:3.9-eclipse-temurin-25 AS build
+FROM --platform=$BUILDPLATFORM maven:3.9-eclipse-temurin-25 AS build
 WORKDIR /src
 COPY pom.xml .
 COPY forwarder/pom.xml forwarder/
@@ -15,4 +15,5 @@ WORKDIR /app
 COPY --from=build /src/cleaner/target/cleaner.jar app.jar
 USER 10001
 EXPOSE 8081
-ENTRYPOINT ["java", "-XX:MaxRAMPercentage=75", "-XX:+ExitOnOutOfMemoryError", "-jar", "app.jar"]
+ENV JAVA_OPTS="-XX:MaxRAMPercentage=75 -XX:+ExitOnOutOfMemoryError"
+ENTRYPOINT ["sh", "-c", "exec java $JAVA_OPTS -jar app.jar"]

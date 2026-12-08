@@ -52,7 +52,7 @@ spec:
           livenessProbe: { httpGet: { path: /actuator/health/liveness, port: 8081 } }
           resources:
             requests: { cpu: 100m, memory: 384Mi }
-            limits: { memory: 768Mi }
+            limits: { cpu: 500m, memory: 768Mi }
           securityContext: { runAsNonRoot: true, runAsUser: 10001, allowPrivilegeEscalation: false }
 ---
 apiVersion: apps/v1
@@ -77,7 +77,7 @@ spec:
           livenessProbe: { httpGet: { path: /actuator/health/liveness, port: 8082 } }
           resources:
             requests: { cpu: 100m, memory: 384Mi }
-            limits: { memory: 768Mi }
+            limits: { cpu: 500m, memory: 768Mi }
           securityContext: { runAsNonRoot: true, runAsUser: 10001, allowPrivilegeEscalation: false }
 ---
 apiVersion: apps/v1
@@ -118,7 +118,7 @@ spec:
           livenessProbe: { httpGet: { path: /partner-dashboard/actuator/health/liveness, port: 8099 } }
           resources:
             requests: { cpu: 100m, memory: 384Mi }
-            limits: { memory: 768Mi }
+            limits: { cpu: 500m, memory: 768Mi }
           securityContext: { runAsNonRoot: true, runAsUser: 10001, allowPrivilegeEscalation: false }
 ---
 apiVersion: v1

@@ -1,5 +1,5 @@
 # Build from the repository's main folder: docker build -f forwarder/Dockerfile -t telemetry-forwarder .
-FROM maven:3.9-eclipse-temurin-25 AS build
+FROM --platform=$BUILDPLATFORM maven:3.9-eclipse-temurin-25 AS build
 WORKDIR /src
 COPY pom.xml .
 COPY cleaner/pom.xml cleaner/
@@ -14,4 +14,5 @@ WORKDIR /app
 COPY --from=build /src/forwarder/target/forwarder.jar app.jar
 USER 10001
 EXPOSE 8082
-ENTRYPOINT ["java", "-XX:MaxRAMPercentage=75", "-XX:+ExitOnOutOfMemoryError", "-jar", "app.jar"]
+ENV JAVA_OPTS="-XX:MaxRAMPercentage=75 -XX:+ExitOnOutOfMemoryError"
+ENTRYPOINT ["sh", "-c", "exec java $JAVA_OPTS -jar app.jar"]

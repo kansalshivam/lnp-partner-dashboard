@@ -1,12 +1,12 @@
 # Build from the repository's main folder: docker build -f dashboard/Dockerfile -t telemetry-dashboard .
-FROM node:24-bookworm-slim AS pages
+FROM --platform=$BUILDPLATFORM node:24-bookworm-slim AS pages
 WORKDIR /src/dashboard-ui
 COPY dashboard-ui/package.json dashboard-ui/package-lock.json ./
 RUN npm ci --no-audit --no-fund
 COPY dashboard-ui ./
 RUN npm run build
 
-FROM maven:3.9-eclipse-temurin-25 AS build
+FROM --platform=$BUILDPLATFORM maven:3.9-eclipse-temurin-25 AS build
 WORKDIR /src
 COPY pom.xml .
 COPY cleaner/pom.xml cleaner/
@@ -23,4 +23,5 @@ WORKDIR /app
 COPY --from=build /src/dashboard/target/dashboard.jar app.jar
 USER 10001
 EXPOSE 8099
-ENTRYPOINT ["java", "-XX:MaxRAMPercentage=75", "-XX:+ExitOnOutOfMemoryError", "-jar", "app.jar"]
+ENV JAVA_OPTS="-XX:MaxRAMPercentage=75 -XX:+ExitOnOutOfMemoryError"
+ENTRYPOINT ["sh", "-c", "exec java $JAVA_OPTS -jar app.jar"]
