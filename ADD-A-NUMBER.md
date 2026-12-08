@@ -27,7 +27,7 @@ Open [EventMapper.java](cleaner/src/main/java/org/egov/telemetry/cleaner/EventMa
 In the list `ALLOWED`, add the new detail, `account_type`, to its event. A detail that is not in this list is never sent.
 
 ```java
-Map.entry("account_created", Set.of("account_id", "org_country_code", "account_type")),
+Map.entry("account_created", Set.of("account_id", "account_type")),
 ```
 
 In `mapAccount`, copy it from the message, above `String id = ...`:
@@ -65,7 +65,7 @@ Skip this if the cleaner already reads the topic, as in the example.
    ```
 
    and add `account_type, ` before `host` in the `-- columns:` line.
-2. In [base.sql](dashboard/src/main/resources/queries/base.sql), in `tm_backend`, add it before `any(org_country_code)`:
+2. In [base.sql](dashboard/src/main/resources/queries/base.sql), in `tm_backend`, add it before `any(dead_lettered)`:
 
    ```sql
    any(account_type) AS account_type,

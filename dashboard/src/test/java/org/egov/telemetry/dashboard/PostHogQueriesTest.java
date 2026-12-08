@@ -99,7 +99,7 @@ class PostHogQueriesTest {
 
     @Test
     void aResultPostHogAlreadyHoldsIsUsedWithoutPolling() throws Exception {
-        // Seen 31 Oct: a cached answer comes back finished, as the result itself, with "query_status": null.
+        // A cached answer comes back finished, as the result itself, with "query_status": null.
         PostHogQueries q = new PostHogQueries(settings("{\"is_cached\":true,\"query_status\":null,"
                 + "\"columns\":[\"a\"],\"results\":[[2]]}", "", 1, ""));
         PostHogQueries.Result r = q.run("k", "SELECT 2");

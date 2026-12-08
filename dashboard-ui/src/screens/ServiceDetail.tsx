@@ -11,7 +11,7 @@ import { num, objects } from "../model/table";
 import { weekly } from "../model/weeks";
 import { ago, date, n, words } from "../model/format";
 
-/** One licence of one account (R12.1d): is it set up, and is it used? */
+/** One licence of one account: is it set up, and is it used? */
 export function ServiceDetail() {
   const { t } = useTranslation();
   const { id = "", sid = "" } = useParams();

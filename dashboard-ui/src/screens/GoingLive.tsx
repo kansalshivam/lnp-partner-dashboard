@@ -9,8 +9,6 @@ import { median, num, objects, single, sum } from "../model/table";
 import { n, pct, words } from "../model/format";
 import { round1 } from "../model/format";
 
-// Issues marked as needing eGov (S06) and eGov's follow-ups (S09) need lists eGov keeps by hand; nothing fills them yet,
-// so their cards are left out until such a list exists. The figures stay in the query file.
 export function GoingLive(_props: { egov: boolean }) {
   const { t } = useTranslation();
   return (

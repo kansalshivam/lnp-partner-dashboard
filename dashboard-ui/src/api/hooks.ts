@@ -2,7 +2,7 @@ import { useQuery } from "@tanstack/react-query";
 import { api, type Period } from "./client";
 import { registryRows, resolve, useSelection, type ScopeParams } from "../model/selection";
 
-// The service caches each answer for 5 minutes; the pages keep theirs as long, and refetch when the window regains
+// The pages keep each answer for 5 minutes, and refetch when the window regains
 // focus after that. Retries are off for 403/404 (the answer will not change) and twice for the rest.
 const fiveMinutes = 5 * 60 * 1000;
 const retry = (count: number, err: unknown) =>

@@ -29,7 +29,7 @@ public class Figures {
     public Figures() {
         String base = QueryFiles.withParts(QueryFiles.read("queries/base.sql").sql());
         for (QueryFiles.SqlFile f : QueryFiles.folder("queries/figures")) {
-            String id = f.name().substring(0, f.name().indexOf('-')); // A03-total-accounts.sql is figure A03
+            String id = f.name().substring(0, f.name().indexOf('-')); // A06-live-accounts.sql is figure A06
             add(figures, new Figure(id, f.header("title"), f.header("kind"), "true".equals(f.header("live")),
                     base + " " + QueryFiles.withParts(f.sql())));
         }

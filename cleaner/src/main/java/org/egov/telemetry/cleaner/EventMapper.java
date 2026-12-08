@@ -35,7 +35,7 @@ public class EventMapper {
             Map.entry("certificate_issued", Set.of("account_id", "certificate_type_code", "is_documents_complete", "application_key")),
             Map.entry("payment_completed", Set.of("account_id", "business_service_code", "payment_mode", "application_key")),
             Map.entry("payment_cancelled", Set.of("account_id", "business_service_code", "application_key")),
-            Map.entry("account_created", Set.of("account_id", "org_country_code")),
+            Map.entry("account_created", Set.of("account_id")),
             Map.entry("account_status_changed", Set.of("account_id", "is_active")),
             Map.entry("account_deleted", Set.of("account_id")));
 
@@ -231,7 +231,7 @@ public class EventMapper {
     private List<ObjectNode> mapAccount(JsonNode m) {
         String type = upper(text(m, "eventType"));
         JsonNode data = m.path("data");
-        String account = firstText(m, "tenantId");
+        String account = text(m, "tenantId");
         if (account == null) {
             account = text(data, "tenantCode");
         }
@@ -277,7 +277,7 @@ public class EventMapper {
         ObjectNode e = json.createObjectNode();
         e.put("event", name);
         e.put("distinct_id", "instance:" + settings.instanceId);
-        e.put("uuid", Uuid5.of(Uuid5.CONTRACT_NAMESPACE, name + "|" + settings.instanceId + "|" + sourceKey).toString());
+        e.put("uuid", Uuid5.of(Uuid5.EVENT_NAMESPACE, name + "|" + settings.instanceId + "|" + sourceKey).toString());
         e.put("timestamp", ISO.format(when.truncatedTo(ChronoUnit.MILLIS)));
         e.set("properties", props);
         return e;
@@ -301,16 +301,6 @@ public class EventMapper {
     private static String text(JsonNode n, String field) {
         JsonNode v = n.get(field);
         return (v == null || v.isNull() || v.asText().isBlank()) ? null : v.asText();
-    }
-
-    private static String firstText(JsonNode n, String... fields) {
-        for (String f : fields) {
-            String v = text(n, f);
-            if (v != null) {
-                return v;
-            }
-        }
-        return null;
     }
 
     private static String upper(String s) {

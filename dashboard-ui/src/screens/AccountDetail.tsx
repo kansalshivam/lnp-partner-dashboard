@@ -42,7 +42,6 @@ export function AccountDetail() {
                   <h1>{a.id}</h1>
                   <StatusChip status={a.status} />
                 </div>
-                {a.country && <p>{t("account.country", { country: a.country })}</p>}
                 <InstanceStatus instance={a.instance} />
               </div>
               {!a.stepTimes[0] && (

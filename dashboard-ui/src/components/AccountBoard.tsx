@@ -80,7 +80,6 @@ function AccountBlock({ account: a, licences, open, onToggle }: { account: Accou
           <Link className="row-link" to={`/accounts/${encodeURIComponent(a.id)}`}>
             {a.id}
           </Link>
-          {a.country && <span className="muted"> · {a.country}</span>}
         </span>
         <span className="acct-step">{t(`steps.${a.step}`)}</span>
         <Track step={a.step} stuck={a.status === "stalled"} />

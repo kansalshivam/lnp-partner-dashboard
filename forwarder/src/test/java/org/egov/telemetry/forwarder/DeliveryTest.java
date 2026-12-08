@@ -91,7 +91,5 @@ class DeliveryTest {
         assertEquals(7_200_000, ex.nextBackOff());
         assertEquals(36_000_000, ex.nextBackOff());
         assertEquals(BackOffExecution.STOP, ex.nextBackOff());
-        assertEquals("digit-product-telemetry-dlt", s.topicDlt());
-        assertEquals("digit-product-telemetry-4xx-dlt", s.topicDlt4xx());
     }
 }

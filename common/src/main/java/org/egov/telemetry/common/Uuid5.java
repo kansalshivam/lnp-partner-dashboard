@@ -13,8 +13,8 @@ import java.util.UUID;
  */
 public final class Uuid5 {
 
-    /** Fixed contract namespace for event IDs. */
-    public static final UUID CONTRACT_NAMESPACE = UUID.fromString("b4eb1aa8-8861-4ef6-89a3-efa286877864");
+    /** Fixed namespace for event IDs. Changing it would give every event a new ID. */
+    public static final UUID EVENT_NAMESPACE = UUID.fromString("b4eb1aa8-8861-4ef6-89a3-efa286877864");
 
     private Uuid5() {
     }
@@ -38,7 +38,7 @@ public final class Uuid5 {
 
     /** Namespace for application keys, derived from the per-instance secret (never leaves the instance). */
     public static UUID secretNamespace(String instanceSecret) {
-        return of(CONTRACT_NAMESPACE, "application-key|" + instanceSecret);
+        return of(EVENT_NAMESPACE, "application-key|" + instanceSecret);
     }
 
     private static byte[] toBytes(UUID uuid) {

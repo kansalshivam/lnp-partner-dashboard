@@ -8,7 +8,7 @@ import java.util.function.Function;
 
 /**
  * Kafka client security settings from environment variables, shared by every Kafka client in both services
- * (streams, consumer, producer, admin). Without any of these variables the clients connect in plain text, as before.
+ * (streams, consumer, producer, admin). Without any of these variables the clients connect in plain text.
  *
  * <ul>
  *   <li>KAFKA_SECURITY_PROTOCOL: PLAINTEXT (default), SSL, SASL_PLAINTEXT or SASL_SSL</li>

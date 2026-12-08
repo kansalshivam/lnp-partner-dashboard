@@ -5,7 +5,7 @@ import { Link } from "react-router-dom";
 import type { Period } from "../api/client";
 import { useFigure, useSettings } from "../api/hooks";
 import { BarList, Card, Empty, PeriodSwitch, Ready, Stat } from "../components/ui";
-import { groupSum, median, num, objects, single, time } from "../model/table";
+import { median, num, objects, single, time } from "../model/table";
 import { ago, minutesAsWords, n, pct, words } from "../model/format";
 import { round1 } from "../model/format";
 
@@ -144,33 +144,18 @@ function FreshnessCard() {
 
 function AccountsCard() {
   const { t } = useTranslation();
-  const a03 = useFigure("A03");
   const e01 = useFigure("E01");
   const a10 = useFigure("A10");
   const e02 = useFigure("E02");
   return (
-    <Card question={t("dataHealth.accountsQ")} figures={["E01", "A03", "A10", "E02"]}>
-      <Ready queries={[a03, e01, a10, e02]}>
+    <Card question={t("dataHealth.accountsQ")} figures={["E01", "A10", "E02"]}>
+      <Ready queries={[e01, a10, e02]}>
         {() => {
-          const country = groupSum(objects(a03.data).filter((r) => r.environment === "production"), "country", "accounts");
           const sandboxDays = median(objects(e02.data).map((r) => num(r.days)).filter((v): v is number => v !== null));
           return (
             <>
               <h3>{t("dataHealth.byEnvironment")}</h3>
               <BarList label={t("dataHealth.byEnvironment")} unit="accounts" bars={objects(e01.data).map((r) => ({ label: words(String(r.environment)), value: num(r.accounts) ?? 0 }))} />
-              {/* Real account messages carry no country (sign-off, known limits): shown only when some account has one. */}
-              {[...country.keys()].some((c) => c && c !== "null") && (
-                <>
-                  <h3>{t("dataHealth.byCountry")}</h3>
-                  <BarList
-                    label={t("dataHealth.byCountry")}
-                    unit="accounts"
-                    bars={[...country.entries()]
-                      .sort((a, b) => b[1] - a[1])
-                      .map(([c, v]) => ({ label: c && c !== "null" ? c : t("dataHealth.unknownCountry"), value: v }))}
-                  />
-                </>
-              )}
               <h3>{t("dataHealth.perInstance")}</h3>
               <BarList label={t("dataHealth.perInstance")} unit="accounts" bars={objects(a10.data).map((r) => ({ label: String(r.instance_id), value: num(r.accounts) ?? 0 }))} />
               {sandboxDays !== null && (

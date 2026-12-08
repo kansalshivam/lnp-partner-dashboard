@@ -1,6 +1,6 @@
 -- title: Services from a template vs independent
 -- kind: partial
--- Whether 'Template added' separates independent services is to be checked in PostHog data.
+-- An independent service has its own code as its template, or no template.
 SELECT countIf(from_template) AS template_services, countIf(NOT from_template) AS independent_services,
        round(template_services / count(), 4) AS template_share
 FROM (SELECT account_id, service_id,

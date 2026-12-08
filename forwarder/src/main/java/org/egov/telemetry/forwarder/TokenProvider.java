@@ -36,9 +36,7 @@ public class TokenProvider {
     private Clock clock = Clock.systemUTC();
 
     private String token;
-    private Instant expiresAt = Instant.EPOCH;
     private Instant renewAt = Instant.EPOCH;
-    public long tokensFetched;
 
     public TokenProvider(ForwarderSettings s) {
         this.s = s;
@@ -63,7 +61,6 @@ public class TokenProvider {
     /** The gateway rejected the token: forget it so the next call fetches a new one. */
     public synchronized void invalidate() {
         token = null;
-        expiresAt = Instant.EPOCH;
         renewAt = Instant.EPOCH;
     }
 
@@ -89,10 +86,8 @@ public class TokenProvider {
             token = body.path("access_token").asText(null);
             long ttl = body.path("expires_in").asLong(60);
             Instant now = clock.instant();
-            expiresAt = now.plusSeconds(ttl);
             Duration early = RENEW_EARLY.compareTo(Duration.ofSeconds(ttl / 2)) < 0 ? RENEW_EARLY : Duration.ofSeconds(ttl / 2);
-            renewAt = expiresAt.minus(early);
-            tokensFetched++;
+            renewAt = now.plusSeconds(ttl).minus(early);
             return token;
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();

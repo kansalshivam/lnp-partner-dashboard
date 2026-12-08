@@ -18,7 +18,7 @@ export function ScopeBar({ egov }: { egov: boolean }) {
   // nothing is never shown.
   const showPartner = egov && partners.length > 1;
   const showEnv = environments.length > 1 || sel.env !== "all";
-  if (!showPartner && !showEnv) return null; // nothing to choose: no bar at all, as before
+  if (!showPartner && !showEnv) return null; // nothing to choose: no bar at all
   const choosePartner = (partner: string) => {
     const envs = choices(rows, partner).environments;
     setSelection({ partner, env: envs.includes(sel.env) ? sel.env : "all" });

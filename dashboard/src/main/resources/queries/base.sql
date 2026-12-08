@@ -7,10 +7,6 @@ WITH
 -- The accounts from DASHBOARD_EXCLUDED_ACCOUNTS.
 excluded_accounts AS ({excluded_accounts}),
 
--- Two lists that eGov may keep by hand later. Empty today.
-issue_marks AS (SELECT '' AS account_id, '' AS issue_type, '' AS application_key WHERE 1 = 0),
-outreach AS (SELECT '' AS account_id, '' AS item, '' AS status WHERE 1 = 0),
-
 -- Product events (from Kafka, through the cleaner and the forwarder). One row per event, even if it was sent twice.
 tm_backend AS (
 SELECT uuid, any(event) AS event, min(timestamp) AS ts,
@@ -19,7 +15,7 @@ SELECT uuid, any(event) AS event, min(timestamp) AS ts,
        any(lifecycle_event) AS lifecycle_event, any(moved_by) AS moved_by, any(initial_status) AS initial_status,
        any(documents_complete) AS documents_complete, any(business_service_code) AS business_service_code,
        any(payment_mode) AS payment_mode, any(application_key) AS application_key,
-       any(org_country_code) AS org_country_code, any(dead_lettered) AS dead_lettered
+       any(dead_lettered) AS dead_lettered
 FROM {backend_events}
 GROUP BY uuid
 ),
@@ -62,7 +58,7 @@ WHERE (environment = '{use_environment}' OR (app = 'admin' AND environment IS NO
 
 -- Accounts created and deleted, from every environment.
 tm_account_events AS (
-SELECT account_id, instance_id, environment, ts, event, org_country_code FROM tm_backend
+SELECT account_id, instance_id, environment, ts, event FROM tm_backend
 WHERE event IN ('account_created', 'account_deleted') AND account_id != 'unknown_account'
   AND account_id NOT IN (SELECT account_id FROM excluded_accounts)
 ),
@@ -79,11 +75,10 @@ tm_accounts AS (
 SELECT account_id,
        if(countIf(environment = 'production') > 0, minIf(instance_id, environment = 'production'), min(instance_id)) AS instance_id,
        if(countIf(event = 'account_created') = 0, NULL, minIf(ts, event = 'account_created')) AS created_at,
-       if(countIf(event = 'account_deleted') = 0, NULL, maxIf(ts, event = 'account_deleted')) AS deleted_at,
-       any(if(event = 'account_created', org_country_code, NULL)) AS country
-FROM (SELECT account_id, instance_id, environment, ts, event, org_country_code FROM tm_b WHERE event NOT IN ('account_created', 'account_deleted')
-      UNION ALL SELECT account_id, instance_id, environment, ts, event, org_country_code FROM tm_account_events
-      UNION ALL SELECT account_id, instance_id, environment, ts, event, NULL AS org_country_code FROM tm_s)
+       if(countIf(event = 'account_deleted') = 0, NULL, maxIf(ts, event = 'account_deleted')) AS deleted_at
+FROM (SELECT account_id, instance_id, environment, ts, event FROM tm_b WHERE event NOT IN ('account_created', 'account_deleted')
+      UNION ALL SELECT account_id, instance_id, environment, ts, event FROM tm_account_events
+      UNION ALL SELECT account_id, instance_id, environment, ts, event FROM tm_s)
 GROUP BY account_id
 HAVING deleted_at IS NULL OR (created_at IS NOT NULL AND created_at > deleted_at)
 ),

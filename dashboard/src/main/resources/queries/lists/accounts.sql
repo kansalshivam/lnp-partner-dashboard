@@ -1,5 +1,5 @@
 -- title: Accounts with their furthest step
-SELECT s.account_id AS account_id, s.instance_id AS instance_id, a.country AS country,
+SELECT s.account_id AS account_id, s.instance_id AS instance_id,
        multiIf(s.first_certificate_at IS NOT NULL, '6 first certificate',
                s.first_application_at IS NOT NULL, '5 first application',
                s.first_published_at IS NOT NULL, '4 service published',
@@ -19,7 +19,6 @@ SELECT s.account_id AS account_id, s.instance_id AS instance_id, a.country AS co
        s.last_application_at IS NOT NULL
            AND s.last_application_at < now() - toIntervalDay({dormant_days}) AS dormant
 FROM (SELECT *, {last_step} AS last_step_at FROM tm_steps) AS s
-LEFT JOIN (SELECT account_id, country FROM tm_accounts) AS a ON a.account_id = s.account_id
 LEFT JOIN (SELECT account_id, countIf(event = 'application_submitted') AS applications,
                   countIf(event = 'certificate_issued') AS certificates
            FROM tm_b GROUP BY account_id) AS c ON c.account_id = s.account_id

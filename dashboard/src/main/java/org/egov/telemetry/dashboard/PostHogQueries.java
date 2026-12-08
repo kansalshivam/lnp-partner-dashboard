@@ -370,7 +370,7 @@ public class PostHogQueries {
             r = http.send(req, HttpResponse.BodyHandlers.ofString());
             noteBudget(r.headers());
             if (r.statusCode() == 429) {
-                // PostHog's per-minute limit asks for seconds ("available in 2 seconds", seen 31 Oct): wait it out within
+                // PostHog's per-minute limit asks for seconds ("available in 2 seconds"): wait it out within
                 // DASHBOARD_QUERY_WAIT_SECONDS. The hourly limits (minutes) are not waited for.
                 long after = r.headers().firstValueAsLong("Retry-After").orElse(60);
                 long sleep = 1000L * Math.max(1, after) + 250L * attempt;

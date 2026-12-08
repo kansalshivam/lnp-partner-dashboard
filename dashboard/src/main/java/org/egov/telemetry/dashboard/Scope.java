@@ -14,7 +14,7 @@ import org.springframework.security.oauth2.server.resource.authentication.JwtAut
  * <ul>
  *   <li>{@code roles} containing the eGov role: every instance ({@link #all()});</li>
  *   <li>otherwise {@code instances}: the instance ids listed in the user's login. Each must look like an instance id
- *       (the contract's rule), so nothing but plain ids can ever reach a query.</li>
+ *      , so nothing but plain ids can ever reach a query.</li>
  * </ul>
  * A user with neither sees nothing: every figure request is refused.
  */

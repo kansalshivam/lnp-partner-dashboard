@@ -11,7 +11,6 @@ export const STEPS = [
   { n: 6, key: "firstCertificate" },
 ] as const;
 
-export type StepKey = (typeof STEPS)[number]["key"];
 
 /** Where an account is, in one word: what a reader acts on. */
 export type Status = "stalled" | "settingUp" | "live" | "dormant" | "noRecord";
@@ -19,7 +18,6 @@ export type Status = "stalled" | "settingUp" | "live" | "dormant" | "noRecord";
 export interface Account {
   id: string;
   instance: string;
-  country: string | null;
   step: number; // 0-6, 0 = no create event seen
   stepTimes: (Date | null)[]; // index 0..5 = steps 1..6
   lastStepAt: Date | null;
@@ -53,7 +51,6 @@ export function parseAccounts(t: Table | undefined): Account[] {
     const a = {
       id: String(r.account_id),
       instance: String(r.instance_id ?? ""),
-      country: r.country ? String(r.country) : null,
       step,
       stepTimes: [
         time(r.created_at),

@@ -14,7 +14,7 @@ import { num, objects, sum, time } from "../model/table";
 import { ago, n } from "../model/format";
 import { round1 } from "../model/format";
 
-/** eGov overview (R12.1a): who needs help, every partner instance side by side, then the platform in brief. */
+/** eGov overview: who needs help, every partner instance side by side, then the platform in brief. */
 export function Overview() {
   const { t } = useTranslation();
   return (
@@ -34,7 +34,7 @@ export function Overview() {
   );
 }
 
-/** Every instance in one row each: the comparison eGov asked for ("aggregate" level, S3). */
+/** Every instance in one row each. */
 function PartnersCard() {
   const { t } = useTranslation();
   const accounts = useDetail("accounts");

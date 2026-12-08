@@ -103,15 +103,13 @@ describe("weeks", () => {
 });
 
 describe("coverage", () => {
-  // Every figure is one file in the dashboard service: A03-total-accounts.sql is figure A03.
+  // Every figure is one file in the dashboard service: A06-live-accounts.sql is figure A06.
   const ids = readdirSync(join(__dirname, "../../../dashboard/src/main/resources/queries/figures")).map((f) => f.split("-")[0]);
   const screens = ["../screens", "../components"]
     .flatMap((dir) => readdirSync(join(__dirname, dir)).map((f) => readFileSync(join(__dirname, dir, f), "utf-8")))
     .join("\n");
-  // Issues marked as needing eGov and eGov's follow-ups need lists eGov keeps by hand; their cards wait for such a list.
-  const notShown = ["S06", "S09"];
   it("shows every figure on some page", () => {
-    expect(ids.filter((id) => !notShown.includes(id) && !screens.includes(`"${id}"`))).toEqual([]);
+    expect(ids.filter((id) => !screens.includes(`"${id}"`))).toEqual([]);
   });
   it("explains every figure in plain words", () => {
     const how = (en as { figure: Record<string, string> }).figure;

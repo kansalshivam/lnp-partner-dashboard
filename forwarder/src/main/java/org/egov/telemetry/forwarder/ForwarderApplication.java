@@ -209,7 +209,7 @@ public class ForwarderApplication {
             p.put("events_sent", d - lastDelivered.get());
             long waiting = lag();
             if (waiting < 0) {
-                // The contract allows no "unknown" value; report 0 and say so in the log.
+                // There is no "unknown" value: report 0 and say so in the log.
                 log.warn("Could not read the forwarder's lag; heartbeat reports events_waiting=0");
                 waiting = 0;
             }
@@ -217,7 +217,7 @@ public class ForwarderApplication {
             p.put("events_waiting", waiting);
             p.put("oldest_waiting_seconds", since > 0 ? Math.max(0, (System.currentTimeMillis() - since) / 1000) : 0);
             p.put("events_dead_lettered", dl - lastDeadLettered.get());
-            p.put("interval_minutes", 5); // fixed by the contract; TELEMETRY_HEARTBEAT_MS is shortened only in tests
+            p.put("interval_minutes", 5); // TELEMETRY_HEARTBEAT_MS is shortened only in tests
             p.put("schema_version", 1);
             p.put("partner_id", s.partnerId);
             p.put("instance_id", s.instanceId);
@@ -230,7 +230,7 @@ public class ForwarderApplication {
             ObjectNode e = json.createObjectNode();
             e.put("event", "telemetry_heartbeat");
             e.put("distinct_id", "instance:" + s.instanceId);
-            e.put("uuid", Uuid5.of(Uuid5.CONTRACT_NAMESPACE, "telemetry_heartbeat|" + s.instanceId + "|" + slot).toString());
+            e.put("uuid", Uuid5.of(Uuid5.EVENT_NAMESPACE, "telemetry_heartbeat|" + s.instanceId + "|" + slot).toString());
             e.put("timestamp", slot.toString());
             e.set("properties", p);
             if (gateway.send(e.toString()).accepted()) {

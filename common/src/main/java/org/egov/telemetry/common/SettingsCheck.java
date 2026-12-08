@@ -7,14 +7,13 @@ import java.util.regex.Pattern;
 
 /**
  * Start-up check of settings. Collects every problem and fails once, naming each variable, so an install with a
- * missing or wrong value stops at start-up instead of sending events the contract would reject.
- * The identity rules are the contract's (envelope.v1.json).
+ * missing or wrong value stops at start-up instead of sending events the dashboard can't use.
  */
 public final class SettingsCheck {
 
-    /** partner_id / instance_id rule from the contract. */
+    /** partner_id / instance_id rule, the same for every service. */
     public static final Pattern ID = Pattern.compile("^[a-z0-9][a-z0-9-]{1,62}$");
-    /** environment values from the contract. */
+    /** The environments the dashboard knows. */
     public static final Set<String> ENVIRONMENTS = Set.of("production", "uat", "sandbox");
 
     private final String service;

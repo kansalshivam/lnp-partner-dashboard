@@ -8,8 +8,8 @@ import { words } from "../model/format";
 import { Empty, HowCounted, Ready } from "./ui";
 
 /**
- * The attention list (S08): stuck accounts grouped by the partner they belong to, issues marked as needing eGov,
- * silent instances. The info button says how "stuck" is worked out (S01) and from which events.
+ * The attention list (S08): stuck accounts grouped by the partner they belong to, and silent
+ * instances. The info button says how "stuck" is worked out (S01) and from which events.
  */
 export function Attention() {
   const { t } = useTranslation();
@@ -35,7 +35,6 @@ export function Attention() {
           for (const r of rows) groups.set(String(r.item), [...(groups.get(String(r.item)) ?? []), String(r.subject)]);
           const label: Record<string, string> = {
             stalled: t("overview.attentionStalled", { days: settings.data!.stallDays }),
-            "needs eGov": t("overview.attentionNeedsEgov"),
             "instance silent": t("overview.attentionSilent"),
           };
           const chip = (s: string) => (

@@ -3,9 +3,10 @@ info:
   title: Partner onboarding dashboard API
   version: 1.0.0
   description: |
-    The pages call these. Everything is read-only.
+    The pages call these. They only read; the one POST signs a person out.
     Sign in through Keycloak in the browser, or send a Keycloak access token of the dashboard's realm.
     A person with the role `egov-viewer` sees every instance; anyone else only the instances in their login.
+    An instance is one LnP installation, as listed in the setting `DASHBOARD_INSTANCES`.
 servers:
   - url: /partner-dashboard
 security:
@@ -48,9 +49,10 @@ paths:
   /v1/figures/{id}:
     get:
       summary: One figure
+      description: GET /v1/figures lists the ids. Each figure has its own columns; the answer names them.
       parameters:
-        - { name: id, in: path, required: true, schema: { type: string }, example: A03 }
-        - { name: period, in: query, description: "The last 7, 30 or 90 days, or everything", schema: { type: string, enum: ["7", "30", "90", all], default: "30" } }
+        - { name: id, in: path, required: true, schema: { type: string }, example: A06 }
+        - { name: period, in: query, description: "The last 7, 30 or 90 days, or everything. Only figures with \"in the period\" or \"within target\" in their title use it.", schema: { type: string, enum: ["7", "30", "90", all], default: "30" } }
         - { $ref: "#/components/parameters/instances" }
         - { $ref: "#/components/parameters/environment" }
       responses:
@@ -63,10 +65,21 @@ paths:
         "401": { $ref: "#/components/responses/NotSignedIn" }
         "403": { $ref: "#/components/responses/NotAllowed" }
         "404": { $ref: "#/components/responses/NotFound" }
+        "500": { $ref: "#/components/responses/PostHogFailed" }
         "503": { $ref: "#/components/responses/TryLater" }
   /v1/details/{id}:
     get:
       summary: The accounts, services or set-up steps behind the figures
+      description: |
+        The columns of each list, in order. At most 10,000 rows.
+
+        - `accounts`: account_id, instance_id, furthest_step, created_at, first_admin_at, first_template_added_at,
+          last_step_at, days_at_step, first_published_at, first_application_at, first_certificate_at,
+          last_application_at, days_since_last_application, applications, certificates, stalled (1 = stuck),
+          dormant (1 = had applications, but none lately)
+        - `services`: account_id, service_id, template_type, added_at, published_at, applications, certificates,
+          last_application_at
+        - `service_steps`: account_id, service_id, step, first_at
       parameters:
         - { name: id, in: path, required: true, schema: { type: string, enum: [accounts, services, service_steps] } }
         - { name: account, in: query, description: Only this account, schema: { type: string } }
@@ -82,24 +95,53 @@ paths:
         "401": { $ref: "#/components/responses/NotSignedIn" }
         "403": { $ref: "#/components/responses/NotAllowed" }
         "404": { $ref: "#/components/responses/NotFound" }
+        "500": { $ref: "#/components/responses/PostHogFailed" }
         "503": { $ref: "#/components/responses/TryLater" }
   /v1/status:
     get:
-      summary: PostHog's read budget and the answers held in memory (eGov only)
+      summary: PostHog's read budget and the answers held in memory (egov-viewer only)
       responses:
         "200":
           description: Status
           content:
             application/json:
-              schema: { type: object, additionalProperties: true }
+              schema: { $ref: "#/components/schemas/Status" }
         "401": { $ref: "#/components/responses/NotSignedIn" }
         "403": { $ref: "#/components/responses/NotAllowed" }
+  /logout:
+    post:
+      summary: Sign out of the dashboard and of Keycloak (browser only)
+      requestBody:
+        required: true
+        content:
+          application/x-www-form-urlencoded:
+            schema:
+              type: object
+              required: [_csrf]
+              properties: { _csrf: { type: string, description: csrf.token from /v1/me } }
+      responses:
+        "302": { description: "To Keycloak, then back to the dashboard" }
+        "403": { description: The _csrf token is missing or wrong }
+  /actuator/health/liveness:
+    get:
+      summary: Is the service alive? (for Kubernetes, no sign-in)
+      security: []
+      responses:
+        "200": { $ref: "#/components/responses/Up" }
+        "503": { $ref: "#/components/responses/Down" }
+  /actuator/health/readiness:
+    get:
+      summary: Is the service ready? (for Kubernetes, no sign-in)
+      security: []
+      responses:
+        "200": { $ref: "#/components/responses/Up" }
+        "503": { $ref: "#/components/responses/Down" }
 components:
   securitySchemes:
     keycloak: { type: http, scheme: bearer, bearerFormat: JWT }
   parameters:
     instances: { name: instances, in: query, description: "Only these instances, separated by commas", schema: { type: string }, example: sandbox }
-    environment: { name: environment, in: query, description: Count use in this environment, schema: { type: string }, example: sandbox }
+    environment: { name: environment, in: query, description: "Count use in this environment. Left out: headlineEnvironment from /v1/settings.", schema: { type: string }, example: sandbox }
   schemas:
     Me:
       type: object
@@ -114,35 +156,68 @@ components:
     Settings:
       type: object
       properties:
-        stallDays: { type: integer, example: 10 }
-        dormantDays: { type: integer, example: 30 }
-        targetBusinessDays: { type: integer, example: 5 }
-        freshnessTargetMinutes: { type: integer, example: 60 }
-        headlineEnvironment: { type: string, example: sandbox }
-        periods: { type: array, items: { type: string } }
+        stallDays: { type: integer, example: 10, description: "No progress for this many days: the account is stuck" }
+        dormantDays: { type: integer, example: 30, description: "An application in the last this many days: the account is live" }
+        targetBusinessDays: { type: integer, example: 5, description: "Target for going live, in business days" }
+        freshnessTargetMinutes: { type: integer, example: 60, description: Data older than this is late }
+        headlineEnvironment: { type: string, example: sandbox, description: The environment counted when none is asked for }
+        periods: { type: array, items: { type: string }, example: ["7", "30", "90", all] }
         defaultPeriod: { type: string, example: "30" }
     Figure:
       type: object
       properties:
-        id: { type: string, example: A03 }
-        title: { type: string, example: Total accounts }
-        kind: { type: string, description: "exact or direct = counted from events; partial = some cases can't be seen; entered = uses a setting" }
+        id: { type: string, example: A06 }
+        title: { type: string, example: Live accounts }
+        kind: { type: string, enum: [exact, direct, partial, entered], description: "exact or direct = counted from events; partial = some cases can't be seen; entered = uses a setting" }
     Table:
       type: object
       properties:
-        id: { type: string }
-        title: { type: string }
-        instances: { type: array, items: { type: string } }
-        period: { type: string }
+        id: { type: string, example: A10 }
+        title: { type: string, example: Accounts per instance }
+        instances: { type: array, items: { type: string }, example: [all] }
+        period: { type: string, example: "30", description: "Figures only, not lists" }
         asOf: { type: string, format: date-time, description: When this was read from PostHog }
-        columns: { type: array, items: { type: string }, example: [environment, accounts] }
+        columns: { type: array, items: { type: string }, example: [instance_id, accounts] }
         rows: { type: array, items: { type: array, items: {} }, example: [[sandbox, 21]] }
+    Status:
+      type: object
+      description: "Times are milliseconds since 1970; 0 = never."
+      properties:
+        heldAnswers: { type: integer, description: Answers held in memory }
+        budgetRemainingBytes: { type: integer, format: int64, description: "How much PostHog still lets this key read; -1 = not known yet" }
+        budgetFloorBytes: { type: integer, format: int64, description: Below this the background refresh pauses }
+        budgetLow: { type: boolean, description: True while it is paused for that reason }
+        requestsLastHour: { type: integer, description: Requests sent to PostHog }
+        requestsPerHourForRefresh: { type: integer, description: The refresh pauses at this many }
+        throttledUntil: { type: integer, format: int64, description: PostHog asked for no requests before this time }
+        oldestAnswerAt: { type: integer, format: int64 }
+        lastRefreshCycleAt: { type: integer, format: int64 }
+        lastFailure: { type: string, description: The last query that failed and why; empty if none }
     Error:
       type: object
       properties: { error: { type: string } }
+    Wait:
+      type: object
+      properties: { error: { type: string }, retryAfterSeconds: { type: integer, example: 60 } }
+    ServerError:
+      type: object
+      properties:
+        timestamp: { type: string, format: date-time }
+        status: { type: integer, example: 500 }
+        error: { type: string, example: Internal Server Error }
+        path: { type: string }
+    Health:
+      type: object
+      properties: { status: { type: string, example: UP } }
   responses:
     BadRequest: { description: "A wrong period, account or environment", content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } } }
     NotSignedIn: { description: Not signed in }
     NotAllowed: { description: Not in this person's login, content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } } }
     NotFound: { description: No such figure or list, content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } } }
-    TryLater: { description: PostHog is limiting queries; see Retry-After, content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } } }
+    PostHogFailed: { description: PostHog could not answer. The reason is in the log and in /v1/status., content: { application/json: { schema: { $ref: "#/components/schemas/ServerError" } } } }
+    TryLater:
+      description: PostHog is limiting queries
+      headers: { Retry-After: { description: Seconds to wait, schema: { type: integer } } }
+      content: { application/json: { schema: { $ref: "#/components/schemas/Wait" } } }
+    Up: { description: "Yes", content: { application/json: { schema: { $ref: "#/components/schemas/Health" } } } }
+    Down: { description: "No", content: { application/json: { schema: { $ref: "#/components/schemas/Health" } } } }

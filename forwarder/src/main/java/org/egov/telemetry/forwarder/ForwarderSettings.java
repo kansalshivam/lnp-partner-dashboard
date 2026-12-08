@@ -82,14 +82,4 @@ public class ForwarderSettings {
         }
         c.done();
     }
-
-    /** Dead-letter topic for events still failing after the last retry (5xx, network, credential, limits). */
-    public String topicDlt() {
-        return topicIn + "-dlt";
-    }
-
-    /** Dead-letter topic for events the destination rejected as invalid (400, 413); never retried. */
-    public String topicDlt4xx() {
-        return topicIn + "-4xx-dlt";
-    }
 }

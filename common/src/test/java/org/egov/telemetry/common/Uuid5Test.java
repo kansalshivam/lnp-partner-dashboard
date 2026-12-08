@@ -17,8 +17,8 @@ class Uuid5Test {
 
     @Test
     void sameInputSameId() {
-        assertEquals(Uuid5.of(Uuid5.CONTRACT_NAMESPACE, "a|b"), Uuid5.of(Uuid5.CONTRACT_NAMESPACE, "a|b"));
-        assertNotEquals(Uuid5.of(Uuid5.CONTRACT_NAMESPACE, "a|b"), Uuid5.of(Uuid5.CONTRACT_NAMESPACE, "a|c"));
+        assertEquals(Uuid5.of(Uuid5.EVENT_NAMESPACE, "a|b"), Uuid5.of(Uuid5.EVENT_NAMESPACE, "a|b"));
+        assertNotEquals(Uuid5.of(Uuid5.EVENT_NAMESPACE, "a|b"), Uuid5.of(Uuid5.EVENT_NAMESPACE, "a|c"));
     }
 
     @Test

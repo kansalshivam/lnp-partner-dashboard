@@ -1,6 +1,6 @@
 -- title: Form drop-off by step
 -- kind: direct
--- Assumes `step` is a step number; to check on real data.
+-- `step` is read as a step number.
 SELECT step_no, sessions,
        sessions - coalesce(next_sessions, 0) AS dropped_before_next
 FROM (SELECT toInt(step) AS step_no, count(DISTINCT session) AS sessions FROM tm_s
